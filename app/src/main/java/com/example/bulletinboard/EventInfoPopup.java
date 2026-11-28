@@ -208,7 +208,10 @@ public class EventInfoPopup extends DialogFragment {
 
             // If posted by an organization, allow clicking to view Org Info
             if ("org".equalsIgnoreCase(event.getPostedByType())) {
-                tvPostedByName.setOnClickListener(v -> new OrgInfoPopup().show(getParentFragmentManager(), "OrgInfoPopup"));
+                tvPostedByName.setOnClickListener(v ->
+                        OrgInfoPopup.newInstance(event.getPostedByUid())
+                                .show(getParentFragmentManager(), "OrgInfoPopup")
+                );
             } else {
                 tvPostedByName.setOnClickListener(null);
             }
