@@ -21,13 +21,18 @@
     <com.google.android.material.bottomnavigation.BottomNavigationView
         android:id="@+id/bnv_bottomNavigation"
         android:layout_width="0dp"
-        android:layout_height="80dp"
-        android:background="@color/bright_yellow"
-        app:itemIconTint="@color/black"
-        app:itemTextColor="@color/black"
+        android:layout_height="96dp"
+        android:background="@drawable/bg_bottom_nav_bar"
+        app:elevation="8dp"
+        app:itemActiveIndicatorStyle="@null"
+        app:itemIconSize="38dp"
+        app:itemIconTint="@color/bottom_nav_icon_color"
+        app:itemPaddingBottom="0dp"
+        app:itemPaddingTop="0dp"
+        app:itemRippleColor="@null"
+        app:labelVisibilityMode="unlabeled"
         app:layout_constraintBottom_toBottomOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintHorizontal_bias="0.0"
         app:layout_constraintStart_toStartOf="parent"
         app:menu="@menu/bottom_navigation_menu" />
 

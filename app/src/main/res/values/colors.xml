@@ -11,4 +11,5 @@
     <color name="bright_orange">#FA912F</color>
     <color name="bright_blue">#2FB6FA</color>
     <color name="bright_grey">#969696</color>
+    <color name="nav_active_red">#9F2525</color>
 </resources>
