@@ -68,4 +68,6 @@
     <string name="select_photo_source">Select Photo Source</string>
     <string name="take_photo">Take Photo (Camera)</string>
     <string name="choose_gallery">Choose from Gallery</string>
+    <string name="filter_caps">FILTER</string>
+    <string name="save_btn_text">SAVE</string>
 </resources>
