@@ -39,7 +39,7 @@ public class OrgRegisterScreen extends Fragment {
         Button btnToStudentRegister = view.findViewById(R.id.btn_toStudentRegister);
 
         if (btnRegister != null) {
-            btnRegister.setOnClickListener(v -> attemptRegister(view));
+            btnRegister.setOnClickListener(v -> attemptRegister(view, btnRegister));
         }
 
         if (btnToLogin != null) {
@@ -61,7 +61,7 @@ public class OrgRegisterScreen extends Fragment {
         }
     }
 
-    private void attemptRegister(View view) {
+    private void attemptRegister(View view, Button registerButton) {
         EditText etOrgName = view.findViewById(R.id.et_createUsername);
         EditText etEmail = view.findViewById(R.id.et_createEmail);
         EditText etPassword = view.findViewById(R.id.et_createPassword);
@@ -84,6 +84,8 @@ public class OrgRegisterScreen extends Fragment {
             Toast.makeText(getContext(), "Password must be at least 6 characters.", Toast.LENGTH_SHORT).show();
             return;
         }
+
+        registerButton.setEnabled(false);
 
         String orgNameLower = orgName.toLowerCase();
 

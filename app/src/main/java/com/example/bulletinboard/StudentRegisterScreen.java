@@ -27,6 +27,7 @@ public class StudentRegisterScreen extends Fragment {
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
+
         return inflater.inflate(R.layout.fragment_student_register_screen, container, false);
     }
 
@@ -39,7 +40,7 @@ public class StudentRegisterScreen extends Fragment {
         Button btnToOrgRegister = view.findViewById(R.id.btn_toOrgRegister);
 
         if (btnRegister != null) {
-            btnRegister.setOnClickListener(v -> attemptRegister(view));
+            btnRegister.setOnClickListener(v -> attemptRegister(view, btnRegister));
         }
 
         if (btnToLogin != null) {
@@ -61,7 +62,8 @@ public class StudentRegisterScreen extends Fragment {
         }
     }
 
-    private void attemptRegister(View view) {
+    private void attemptRegister(View view, Button registerButton) {
+
         EditText etFirstName = view.findViewById(R.id.et_firstName);
         EditText etLastName = view.findViewById(R.id.et_lastName);
         EditText etEmail = view.findViewById(R.id.et_createEmail);
@@ -74,7 +76,9 @@ public class StudentRegisterScreen extends Fragment {
         String username = etUsername != null ? etUsername.getText().toString().trim() : "";
         String password = etPassword != null ? etPassword.getText().toString().trim() : "";
 
-        if (firstName.isEmpty() || lastName.isEmpty() || email.isEmpty() || username.isEmpty() || password.isEmpty()) {
+        if (firstName.isEmpty() || lastName.isEmpty() || email.isEmpty()
+                || username.isEmpty() || password.isEmpty()) {
+
             Toast.makeText(getContext(), "Please fill in all mandatory fields.", Toast.LENGTH_SHORT).show();
             return;
         }
@@ -88,6 +92,8 @@ public class StudentRegisterScreen extends Fragment {
             Toast.makeText(getContext(), "Password must be at least 6 characters.", Toast.LENGTH_SHORT).show();
             return;
         }
+
+        registerButton.setEnabled(false);
 
         String usernameLower = username.toLowerCase();
 
@@ -112,8 +118,11 @@ public class StudentRegisterScreen extends Fragment {
                                         FirebaseHelper.getAuth().createUserWithEmailAndPassword(email, password)
                                                 .addOnSuccessListener(authResult -> {
                                                     FirebaseUser fbUser = authResult.getUser();
+
                                                     if (fbUser == null) return;
+
                                                     String uid = fbUser.getUid();
+
                                                     User newUser = new User(uid, "student", email, firstName, lastName, username, usernameLower);
                                                     newUser.setAuthEmail(email);
 

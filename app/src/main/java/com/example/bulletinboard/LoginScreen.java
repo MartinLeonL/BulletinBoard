@@ -46,7 +46,8 @@ public class LoginScreen extends Fragment {
         if (btnLogin != null && etUsername != null && etPassword != null) {
             btnLogin.setOnClickListener(v -> attemptLogin(
                     etUsername.getText().toString().trim(),
-                    etPassword.getText().toString().trim()
+                    etPassword.getText().toString().trim(),
+                    btnLogin
             ));
         }
 
@@ -72,11 +73,13 @@ public class LoginScreen extends Fragment {
         }
     }
 
-    private void attemptLogin(String identifier, String password) {
+    private void attemptLogin(String identifier, String password, View loginButton) {
         if (identifier.isEmpty() || password.isEmpty()) {
             Toast.makeText(getContext(), "Please fill in all fields.", Toast.LENGTH_SHORT).show();
             return;
         }
+
+        loginButton.setEnabled(false);
 
         String inputLower = identifier.toLowerCase();
 
@@ -97,7 +100,10 @@ public class LoginScreen extends Fragment {
                                     navigateTo(new MapScreen());
                                 })
                                 .addOnFailureListener(orgAuthErr ->
-                                        Toast.makeText(getContext(), "Login failed: Incorrect email or password.", Toast.LENGTH_SHORT).show());
+                                {
+                                    loginButton.setEnabled(true);
+                                    Toast.makeText(getContext(), "Login failed: Incorrect email or password.", Toast.LENGTH_SHORT).show();
+                                });
                     });
             return;
         }
@@ -113,7 +119,7 @@ public class LoginScreen extends Fragment {
                         if (docAuthEmail == null) docAuthEmail = doc.getString("email");
 
                         if (docAuthEmail != null) {
-                            signInWithEmail(docAuthEmail, password);
+                            signInWithEmail(docAuthEmail, password, loginButton);
                         } else {
                             Toast.makeText(getContext(), "User email not found.", Toast.LENGTH_SHORT).show();
                         }
@@ -129,7 +135,7 @@ public class LoginScreen extends Fragment {
                                         if (docAuthEmail == null) docAuthEmail = doc.getString("email");
 
                                         if (docAuthEmail != null) {
-                                            signInWithEmail(docAuthEmail, password);
+                                            signInWithEmail(docAuthEmail, password, loginButton);
                                         } else {
                                             Toast.makeText(getContext(), "Org email not found.", Toast.LENGTH_SHORT).show();
                                         }
@@ -137,19 +143,42 @@ public class LoginScreen extends Fragment {
                                         Toast.makeText(getContext(), "Username or Organization not found.", Toast.LENGTH_SHORT).show();
                                     }
                                 })
-                                .addOnFailureListener(e -> Toast.makeText(getContext(), "Database error: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                                .addOnFailureListener(e ->
+                                {
+                                    loginButton.setEnabled(true);
+                                    Toast.makeText(getContext(), "Database error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                                });
                     }
                 })
-                .addOnFailureListener(e -> Toast.makeText(getContext(), "Database error: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                .addOnFailureListener(e ->
+                {
+                    Toast.makeText(getContext(), "Database error: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    loginButton.setEnabled(true);
+                });
+
+        //loginButton.setEnabled(true);
     }
 
-    private void signInWithEmail(String authEmail, String password) {
-        FirebaseHelper.getAuth().signInWithEmailAndPassword(authEmail, password)
-                .addOnSuccessListener(authResult -> {
-                    Toast.makeText(getContext(), "Logged in successfully!", Toast.LENGTH_SHORT).show();
+    private void signInWithEmail(String authEmail, String password, View loginButton)
+    {
+        FirebaseHelper.getAuth()
+                .signInWithEmailAndPassword(authEmail, password)
+                .addOnSuccessListener(authResult ->
+                {
+                    Toast.makeText(requireContext(),
+                            "Logged in successfully!",
+                            Toast.LENGTH_SHORT).show();
+
                     navigateTo(new MapScreen());
                 })
-                .addOnFailureListener(e -> Toast.makeText(getContext(), "Login failed: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                .addOnFailureListener(e ->
+                {
+                    loginButton.setEnabled(true);
+
+                    Toast.makeText(requireContext(),
+                            "Login failed: " + e.getMessage(),
+                            Toast.LENGTH_SHORT).show();
+                });
     }
 
     private void navigateTo(Fragment fragment) {
