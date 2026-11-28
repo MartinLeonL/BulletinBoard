@@ -97,6 +97,10 @@ public class ListScreen extends Fragment {
         loadUserAndEvents();
     }
 
+    public void refreshFilters() {
+        applyFilterAndSort();
+    }
+
     private void loadUserAndEvents() {
         String currentUid = FirebaseHelper.getCurrentUid();
         if (currentUid != null) {
@@ -156,7 +160,9 @@ public class ListScreen extends Fragment {
                     || (event.getName() != null && event.getName().toLowerCase().contains(searchQuery))
                     || (event.getPostedByName() != null && event.getPostedByName().toLowerCase().contains(searchQuery));
 
-            if (matchesSearch) {
+            boolean matchesCategory = FilterManager.isCategoryActive(event.getCategory());
+
+            if (matchesSearch && matchesCategory) {
                 filtered.add(event);
             }
         }

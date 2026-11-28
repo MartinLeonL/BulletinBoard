@@ -121,6 +121,10 @@ public class MapScreen extends Fragment {
         }
     }
 
+    public void refreshFilters() {
+        loadEvents();
+    }
+
     private void checkAndEnableLocation() {
         if (getContext() == null) return;
 
@@ -249,7 +253,9 @@ public class MapScreen extends Fragment {
                             Timestamp endTime = event.getEndTime();
                             boolean notExpired = (endTime == null) || (endTime.toDate().getTime() >= (now - 300000));
 
-                            if (isActive && notExpired) {
+                            boolean matchesCategory = FilterManager.isCategoryActive(event.getCategory());
+
+                            if (isActive && notExpired && matchesCategory) {
                                 String label = (event.getCategory() != null ? "[" + event.getCategory() + "] " : "")
                                         + (event.getLocationLabel() != null ? event.getLocationLabel() : "");
 
