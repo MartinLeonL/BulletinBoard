@@ -11,6 +11,7 @@ import androidx.core.view.WindowInsetsCompat;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.android.material.navigationrail.NavigationRailView;
 
 import org.osmdroid.config.Configuration;
 import org.osmdroid.config.IConfigurationProvider;
@@ -19,7 +20,6 @@ import java.io.File;
 
 public class MainActivity extends AppCompatActivity {
 
-    private BottomNavigationView bottomNavigationView;
     private boolean isUpdatingBottomNav = false;
 
     @Override
@@ -37,25 +37,7 @@ public class MainActivity extends AppCompatActivity {
             return insets;
         });
 
-        bottomNavigationView = findViewById(R.id.bnv_bottomNavigation);
-
-        bottomNavigationView.setOnItemSelectedListener(item -> {
-            if (isUpdatingBottomNav) {
-                return true;
-            }
-            int itemId = item.getItemId();
-            if (itemId == R.id.btn_events) {
-                replaceFragment(new ListScreen());
-                return true;
-            } else if (itemId == R.id.btn_map) {
-                replaceFragment(new MapScreen());
-                return true;
-            } else if (itemId == R.id.btn_account) {
-                navigateToAccountScreen();
-                return true;
-            }
-            return false;
-        });
+        setupNavSelectionListener();
 
         if (savedInstanceState == null) {
             Fragment initialFragment = new LoginScreen();
@@ -65,6 +47,41 @@ public class MainActivity extends AppCompatActivity {
                     .commit();
             updateBottomNavForFragment(initialFragment);
         }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        Fragment currentFragment = getSupportFragmentManager().findFragmentById(R.id.fcv_fragmentContainer);
+        if (currentFragment != null) {
+            updateBottomNavForFragment(currentFragment);
+        }
+    }
+
+    private void setupNavSelectionListener() {
+        View bnv = findViewById(R.id.bnv_bottomNavigation);
+        if (bnv instanceof BottomNavigationView) {
+            ((BottomNavigationView) bnv).setOnItemSelectedListener(item -> handleNavSelection(item.getItemId()));
+        } else if (bnv instanceof NavigationRailView) {
+            ((NavigationRailView) bnv).setOnItemSelectedListener(item -> handleNavSelection(item.getItemId()));
+        }
+    }
+
+    private boolean handleNavSelection(int itemId) {
+        if (isUpdatingBottomNav) {
+            return true;
+        }
+        if (itemId == R.id.btn_events) {
+            replaceFragment(new ListScreen());
+            return true;
+        } else if (itemId == R.id.btn_map) {
+            replaceFragment(new MapScreen());
+            return true;
+        } else if (itemId == R.id.btn_account) {
+            navigateToAccountScreen();
+            return true;
+        }
+        return false;
     }
 
     public void navigateToAccountScreen() {
@@ -106,27 +123,35 @@ public class MainActivity extends AppCompatActivity {
     }
 
     private void updateBottomNavForFragment(Fragment fragment) {
-        if (bottomNavigationView == null) return;
+        View bnv = findViewById(R.id.bnv_bottomNavigation);
+        if (bnv == null) return;
 
         if (fragment instanceof ListScreen
                 || fragment instanceof MapScreen
                 || fragment instanceof StudentAccountScreen
                 || fragment instanceof OrgAccountScreen) {
 
-            bottomNavigationView.setVisibility(View.VISIBLE);
+            bnv.setVisibility(View.VISIBLE);
 
             isUpdatingBottomNav = true;
+            int itemId = R.id.btn_events;
             if (fragment instanceof ListScreen) {
-                bottomNavigationView.setSelectedItemId(R.id.btn_events);
+                itemId = R.id.btn_events;
             } else if (fragment instanceof MapScreen) {
-                bottomNavigationView.setSelectedItemId(R.id.btn_map);
+                itemId = R.id.btn_map;
             } else {
-                bottomNavigationView.setSelectedItemId(R.id.btn_account);
+                itemId = R.id.btn_account;
+            }
+
+            if (bnv instanceof BottomNavigationView) {
+                ((BottomNavigationView) bnv).setSelectedItemId(itemId);
+            } else if (bnv instanceof NavigationRailView) {
+                ((NavigationRailView) bnv).setSelectedItemId(itemId);
             }
             isUpdatingBottomNav = false;
 
         } else {
-            bottomNavigationView.setVisibility(View.GONE);
+            bnv.setVisibility(View.GONE);
         }
     }
 
@@ -140,16 +165,15 @@ public class MainActivity extends AppCompatActivity {
 
         config.setUserAgentValue("com.example.bulletinboard/1.0 (contact: ucfbulletinboard@ucf.edu)");
 
-        // Persistent tile storage & purge corrupt 403 cached tiles
         File basePath = new File(getFilesDir(), "osmdroid");
         File tileCache = new File(basePath, "tiles");
 
-        if (tileCache.exists()) {
-            deleteDir(tileCache);
+        if (!basePath.exists()) {
+            basePath.mkdirs();
         }
-
-        basePath.mkdirs();
-        tileCache.mkdirs();
+        if (!tileCache.exists()) {
+            tileCache.mkdirs();
+        }
 
         config.setOsmdroidBasePath(basePath);
         config.setOsmdroidTileCache(tileCache);
@@ -162,20 +186,5 @@ public class MainActivity extends AppCompatActivity {
 
         config.setDebugMode(false);
         config.setDebugMapTileDownloader(false);
-    }
-
-    private boolean deleteDir(File dir) {
-        if (dir != null && dir.isDirectory()) {
-            String[] children = dir.list();
-            if (children != null) {
-                for (String child : children) {
-                    boolean success = deleteDir(new File(dir, child));
-                    if (!success) {
-                        return false;
-                    }
-                }
-            }
-        }
-        return dir != null && dir.delete();
     }
 }
