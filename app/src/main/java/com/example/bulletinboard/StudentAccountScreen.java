@@ -67,6 +67,7 @@ public class StudentAccountScreen extends Fragment {
         rvFollowedOrganizations.setAdapter(orgAdapter);
 
         loadUserProfile(view);
+        loadFollowedOrganizations();
     }
 
     private void loadUserProfile(View view) {
