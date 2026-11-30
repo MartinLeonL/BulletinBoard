@@ -51,7 +51,8 @@
     <string name="no_events_added_yet">No events added yet</string>
     <string name="account_caps">ACCOUNT</string>
     <string name="org_name">Org Name</string>
-    <string name="description">Description</string>
+    <string name="description">Description:</string>
+    <string name="enter_description">Type description here…</string>
     <string name="username">Username</string>
     <string name="following">Following:</string>
     <string name="add_event_caps">ADD EVENT</string>
