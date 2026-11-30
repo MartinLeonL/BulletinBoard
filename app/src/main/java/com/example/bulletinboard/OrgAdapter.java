@@ -15,6 +15,7 @@ import java.util.List;
 public class OrgAdapter extends RecyclerView.Adapter<OrgAdapter.OrganizationViewHolder> {
 
     private List<String> organizations;
+    private List<String> organizationIds;
     private OnOrganizationClickListener listener;
 
     public interface OnOrganizationClickListener {
@@ -23,12 +24,14 @@ public class OrgAdapter extends RecyclerView.Adapter<OrgAdapter.OrganizationView
 
     public OrgAdapter(OnOrganizationClickListener listener) {
         organizations = new ArrayList<>();
+        organizationIds = new ArrayList<>();
         this.listener = listener;
     }
 
-    public void setOrganizations(List<String> newOrganizations) {
+    public void setOrganizations(List<String> newOrganizations, List<String> newOrganizationIds) {
         organizations.clear();
         organizations.addAll(newOrganizations);
+        organizationIds.addAll(newOrganizationIds);
         notifyDataSetChanged();
     }
 
@@ -47,13 +50,13 @@ public class OrgAdapter extends RecyclerView.Adapter<OrgAdapter.OrganizationView
     public void onBindViewHolder(
             @NonNull OrganizationViewHolder holder, int position) {
 
-        String organization = organizations.get(position);
+        String organizationId = organizationIds.get(position);
 
-        holder.organizationName.setText(organization);
+        holder.organizationName.setText(organizations.get(position));
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {
-                listener.onOrganizationClick(organization);
+                listener.onOrganizationClick(organizationId);
             }
         });
     }

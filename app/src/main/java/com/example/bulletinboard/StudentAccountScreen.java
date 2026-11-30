@@ -114,10 +114,10 @@ public class StudentAccountScreen extends Fragment {
                         return;
                     }
 
-                    List<String> orgIds = (List<String>) userDoc.get("followedOrganizations");
+                    List<String> orgIds = (List<String>) userDoc.get("followedOrgs");
 
                     if (orgIds == null || orgIds.isEmpty()) {
-                        orgAdapter.setOrganizations(new ArrayList<>());
+                        orgAdapter.setOrganizations(new ArrayList<>(), new ArrayList<>());
                         return;
                     }
 
@@ -127,7 +127,7 @@ public class StudentAccountScreen extends Fragment {
 
                         tasks.add(
                                 FirebaseHelper.getDb()
-                                        .collection("organizations")
+                                        .collection("users")
                                         .document(orgId)
                                         .get()
                         );
@@ -137,6 +137,7 @@ public class StudentAccountScreen extends Fragment {
                             .addOnSuccessListener(results -> {
 
                                 List<String> organizationNames = new ArrayList<>();
+                                List<String> organizationIds = new ArrayList<>();
 
                                 for (Object result : results) {
 
@@ -145,16 +146,18 @@ public class StudentAccountScreen extends Fragment {
 
                                     if (orgDoc.exists()) {
 
-                                        String name = orgDoc.getString("name");
+                                        String name = orgDoc.getString("orgName");
+                                        String id = orgDoc.getString("uid");
 
                                         if (name != null) {
                                             organizationNames.add(name);
+                                            organizationIds.add(id);
                                         }
                                     }
                                 }
 
                                 if (isAdded()) {
-                                    orgAdapter.setOrganizations(organizationNames);
+                                    orgAdapter.setOrganizations(organizationNames, organizationIds);
                                 }
                             })
                             .addOnFailureListener(e -> {
