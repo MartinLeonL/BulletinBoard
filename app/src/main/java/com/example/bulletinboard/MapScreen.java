@@ -8,10 +8,13 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.util.DisplayMetrics;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.EditText;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -37,14 +40,18 @@ import org.osmdroid.views.overlay.Marker;
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider;
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 public class MapScreen extends Fragment {
 
     private MapView map;
+    private EditText etSearch;
     private ListenerRegistration eventsRegistration;
     private final Map<Marker, String> markerEventMap = new HashMap<>();
+    private final List<Event> allEvents = new ArrayList<>();
 
     private MyLocationNewOverlay locationOverlay;
     private ActivityResultLauncher<String[]> locationPermissionLauncher;
@@ -83,6 +90,7 @@ public class MapScreen extends Fragment {
 
         FloatingActionButton btnAddEvent = view.findViewById(R.id.btn_addEvent);
         FloatingActionButton btnFilter = view.findViewById(R.id.btn_filter);
+        etSearch = view.findViewById(R.id.et_search);
 
         if (btnAddEvent != null) {
             btnAddEvent.setOnClickListener(v -> new AddEventPopup().show(getParentFragmentManager(), "AddEventPopup"));
@@ -90,6 +98,21 @@ public class MapScreen extends Fragment {
 
         if (btnFilter != null) {
             btnFilter.setOnClickListener(v -> new FilterPopup().show(getParentFragmentManager(), "FilterPopup"));
+        }
+
+        if (etSearch != null) {
+            etSearch.addTextChangedListener(new TextWatcher() {
+                @Override
+                public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+
+                @Override
+                public void onTextChanged(CharSequence s, int start, int before, int count) {
+                    renderMapPins();
+                }
+
+                @Override
+                public void afterTextChanged(Editable s) {}
+            });
         }
 
         map = view.findViewById(R.id.mapView);
@@ -122,7 +145,7 @@ public class MapScreen extends Fragment {
     }
 
     public void refreshFilters() {
-        loadEvents();
+        renderMapPins();
     }
 
     private void checkAndEnableLocation() {
@@ -232,47 +255,74 @@ public class MapScreen extends Fragment {
     private void loadEvents() {
         eventsRegistration = FirebaseHelper.getDb().collection("events")
                 .addSnapshotListener((result, error) -> {
-                    if (error != null || result == null || map == null || getContext() == null) return;
+                    if (error != null || result == null) return;
 
-                    map.getOverlays().clear();
-                    markerEventMap.clear();
-                    map.getOverlays().add(new CopyrightOverlay(requireContext()));
-                    if (locationOverlay != null) {
-                        map.getOverlays().add(locationOverlay);
-                    }
-
-                    long now = System.currentTimeMillis();
-
+                    allEvents.clear();
                     for (DocumentSnapshot doc : result.getDocuments()) {
                         Event event = doc.toObject(Event.class);
                         if (event != null) {
-                            Boolean activeObj = doc.getBoolean("active");
-                            if (activeObj == null) activeObj = doc.getBoolean("isActive");
-                            boolean isActive = Boolean.TRUE.equals(activeObj) || (activeObj == null && event.isActive());
-
-                            Timestamp endTime = event.getEndTime();
-                            boolean notExpired = (endTime == null) || (endTime.toDate().getTime() >= (now - 300000));
-
-                            boolean matchesCategory = FilterManager.isCategoryActive(event.getCategory());
-
-                            if (isActive && notExpired && matchesCategory) {
-                                String label = (event.getCategory() != null ? "[" + event.getCategory() + "] " : "")
-                                        + (event.getLocationLabel() != null ? event.getLocationLabel() : "");
-
-                                addPin(
-                                        event.getLatitude(),
-                                        event.getLongitude(),
-                                        event.getName(),
-                                        label,
-                                        doc.getId(),
-                                        event.getCategory()
-                                );
-                            }
+                            event.setEventId(doc.getId());
+                            allEvents.add(event);
                         }
                     }
 
-                    map.invalidate();
+                    renderMapPins();
                 });
+    }
+
+    private void renderMapPins() {
+        if (map == null || getContext() == null) return;
+
+        map.getOverlays().clear();
+        markerEventMap.clear();
+        map.getOverlays().add(new CopyrightOverlay(requireContext()));
+        if (locationOverlay != null) {
+            map.getOverlays().add(locationOverlay);
+        }
+
+        String searchQuery = etSearch != null ? etSearch.getText().toString().trim().toLowerCase() : "";
+        long now = System.currentTimeMillis();
+        Event singleMatch = null;
+        int matchCount = 0;
+
+        for (Event event : allEvents) {
+            Boolean activeObj = event.isActive();
+            boolean isActive = activeObj != null ? activeObj : true;
+
+            Timestamp endTime = event.getEndTime();
+            boolean notExpired = (endTime == null) || (endTime.toDate().getTime() >= (now - 300000));
+
+            boolean matchesCategory = FilterManager.isCategoryActive(event.getCategory());
+
+            boolean matchesSearch = searchQuery.isEmpty()
+                    || (event.getName() != null && event.getName().toLowerCase().contains(searchQuery))
+                    || (event.getPostedByName() != null && event.getPostedByName().toLowerCase().contains(searchQuery))
+                    || (event.getLocationLabel() != null && event.getLocationLabel().toLowerCase().contains(searchQuery));
+
+            if (isActive && notExpired && matchesCategory && matchesSearch) {
+                String label = (event.getCategory() != null ? "[" + event.getCategory() + "] " : "")
+                        + (event.getLocationLabel() != null ? event.getLocationLabel() : "");
+
+                addPin(
+                        event.getLatitude(),
+                        event.getLongitude(),
+                        event.getName(),
+                        label,
+                        event.getEventId(),
+                        event.getCategory()
+                );
+
+                singleMatch = event;
+                matchCount++;
+            }
+        }
+
+        // If typing a specific search query returns exactly 1 matching event pin, center map on it
+        if (!searchQuery.isEmpty() && matchCount == 1 && singleMatch != null) {
+            map.getController().animateTo(new GeoPoint(singleMatch.getLatitude(), singleMatch.getLongitude()));
+        }
+
+        map.invalidate();
     }
 
     @Override
@@ -306,6 +356,7 @@ public class MapScreen extends Fragment {
             locationOverlay = null;
         }
         markerEventMap.clear();
+        allEvents.clear();
         if (map != null) {
             map.onDetach();
             map = null;
