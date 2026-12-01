@@ -29,7 +29,7 @@ public class FilterPopup extends DialogFragment {
     private CheckBox cbOther;
 
     public FilterPopup() {
-        // Required empty public constructor
+
     }
 
     @Override

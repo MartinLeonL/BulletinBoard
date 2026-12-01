@@ -21,7 +21,7 @@ import com.google.firebase.auth.FirebaseUser;
 public class OrgRegisterScreen extends Fragment {
 
     public OrgRegisterScreen() {
-        // Required empty public constructor
+
     }
 
     @Override

@@ -18,7 +18,7 @@ import com.example.bulletinboard.models.User;
 public class OrgAccountScreen extends Fragment {
 
     public OrgAccountScreen() {
-        // Required empty public constructor
+
     }
 
     @Override

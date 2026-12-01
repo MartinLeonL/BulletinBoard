@@ -33,7 +33,7 @@ public class OrgInfoPopup extends DialogFragment {
     private boolean currentlyFollowing;
 
     public OrgInfoPopup() {
-        // Required empty public constructor
+
     }
 
     public static OrgInfoPopup newInstance(String orgId) {

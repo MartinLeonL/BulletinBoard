@@ -60,7 +60,6 @@ public class AddEventPopup extends DialogFragment {
     private ActivityResultLauncher<Void> takeCameraLauncher;
 
     public AddEventPopup() {
-        // Required empty public constructor
     }
 
     @Override
@@ -232,7 +231,6 @@ public class AddEventPopup extends DialogFragment {
                     endCal.set(Calendar.MINUTE, selectedMinute);
                     endCal.set(Calendar.SECOND, 0);
 
-                    // If picked time is earlier than current time today, roll over to tomorrow
                     if (endCal.getTimeInMillis() <= System.currentTimeMillis()) {
                         endCal.add(Calendar.DAY_OF_MONTH, 1);
                     }
@@ -355,9 +353,6 @@ public class AddEventPopup extends DialogFragment {
                                       String name, String locationLabel, String description,
                                       double latitude, double longitude) {
 
-        // UCF Main Campus Geofence Validation per PROJECT_SPEC.md
-        // Latitude: 28.5900 to 28.6130 N
-        // Longitude: -81.2130 to -81.1880 W
         boolean isInsideUCFCampus = (latitude >= 28.5900 && latitude <= 28.6130)
                 && (longitude >= -81.2130 && longitude <= -81.1880);
 

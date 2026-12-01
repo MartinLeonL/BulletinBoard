@@ -59,7 +59,7 @@ public class EventInfoPopup extends DialogFragment {
     }
 
     public EventInfoPopup() {
-        // Required empty public constructor
+
     }
 
     @Override
@@ -260,7 +260,6 @@ public class EventInfoPopup extends DialogFragment {
 
         votes.put(currentUid, voteValue);
 
-        // Calculate crowd moderation per PROJECT_SPEC.md
         int yesCount = 0;
         int noCount = 0;
         for (String v : votes.values()) {

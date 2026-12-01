@@ -29,7 +29,7 @@ public class StudentAccountScreen extends Fragment {
     private OrgAdapter orgAdapter;
 
     public StudentAccountScreen() {
-        // Required empty public constructor
+
     }
 
     @Override

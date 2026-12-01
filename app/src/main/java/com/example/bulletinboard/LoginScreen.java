@@ -24,7 +24,7 @@ public class LoginScreen extends Fragment {
     private boolean isPasswordVisible = false;
 
     public LoginScreen() {
-        // Required empty public constructor
+
     }
 
     @Override

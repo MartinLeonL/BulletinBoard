@@ -40,7 +40,7 @@ public class ListScreen extends Fragment {
     private EditText etSearch;
 
     public ListScreen() {
-        // Required empty public constructor
+
     }
 
     @Override
@@ -136,7 +136,6 @@ public class ListScreen extends Fragment {
                             }
                             boolean isActive = activeVal != null ? activeVal : true;
 
-                            // Expiration rule: active AND (no endTime OR endTime in future)
                             Timestamp endTime = event.getEndTime();
                             boolean notExpired = (endTime == null) || (endTime.toDate().getTime() >= (now - 300000));
 

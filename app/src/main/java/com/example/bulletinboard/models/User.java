@@ -5,7 +5,7 @@ import java.util.List;
 
 public class User {
     private String uid;
-    private String accountType; // "student" | "org"
+    private String accountType; // "student" or "org"
     private String email;
     private String authEmail;
     private String firstName;

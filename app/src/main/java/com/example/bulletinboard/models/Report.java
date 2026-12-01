@@ -4,7 +4,7 @@ import com.google.firebase.Timestamp;
 
 public class Report {
     private String reportId;
-    private String targetType; // "event" | "org"
+    private String targetType; // "event" or "org"
     private String targetId;
     private String reportedByUid;
     private Timestamp timestamp;

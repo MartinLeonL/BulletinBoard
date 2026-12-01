@@ -58,7 +58,7 @@ public class MapScreen extends Fragment {
     private ActivityResultLauncher<String[]> locationPermissionLauncher;
 
     public MapScreen() {
-        // Required empty public constructor
+
     }
 
     @Override

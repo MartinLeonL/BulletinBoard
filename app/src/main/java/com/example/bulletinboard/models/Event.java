@@ -17,7 +17,7 @@ public class Event {
     private String photoBase64;
     private String postedByUid;
     private String postedByName;
-    private String postedByType; // "student" | "org"
+    private String postedByType; // "student" or "org"
     private Timestamp createdAt;
     private boolean active = true;
     private Map<String, String> votes;

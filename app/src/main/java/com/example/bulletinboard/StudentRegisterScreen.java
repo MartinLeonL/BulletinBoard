@@ -21,7 +21,7 @@ import com.google.firebase.auth.FirebaseUser;
 public class StudentRegisterScreen extends Fragment {
 
     public StudentRegisterScreen() {
-        // Required empty public constructor
+
     }
 
     @Override
