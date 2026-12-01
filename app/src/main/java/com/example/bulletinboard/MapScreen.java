@@ -37,6 +37,7 @@ import org.osmdroid.util.GeoPoint;
 import org.osmdroid.views.MapView;
 import org.osmdroid.views.overlay.CopyrightOverlay;
 import org.osmdroid.views.overlay.Marker;
+import org.osmdroid.views.overlay.Polygon;
 import org.osmdroid.views.overlay.mylocation.GpsMyLocationProvider;
 import org.osmdroid.views.overlay.mylocation.MyLocationNewOverlay;
 
@@ -193,6 +194,26 @@ public class MapScreen extends Fragment {
         return bitmap;
     }
 
+    private void drawCampusGeofenceBoundary() {
+        if (map == null || getContext() == null) return;
+
+        Polygon campusPolygon = new Polygon(map);
+        List<GeoPoint> pts = new ArrayList<>();
+        pts.add(new GeoPoint(28.6130, -81.2130)); // NW
+        pts.add(new GeoPoint(28.6130, -81.1880)); // NE
+        pts.add(new GeoPoint(28.5900, -81.1880)); // SE
+        pts.add(new GeoPoint(28.5900, -81.2130)); // SW
+        pts.add(new GeoPoint(28.6130, -81.2130)); // Close loop
+
+        campusPolygon.setPoints(pts);
+        campusPolygon.getFillPaint().setColor(Color.parseColor("#12FFC904")); // Light translucent gold fill
+        campusPolygon.getOutlinePaint().setColor(Color.parseColor("#FFC904")); // Solid bright yellow border line
+        campusPolygon.getOutlinePaint().setStrokeWidth(6.0f);
+        campusPolygon.setTitle("UCF Main Campus Event Geofence Area");
+
+        map.getOverlays().add(campusPolygon);
+    }
+
     private void addPin(double latitude, double longitude, String title, String snippet, String eventId, String category) {
         if (map == null || getContext() == null) return;
 
@@ -275,6 +296,9 @@ public class MapScreen extends Fragment {
 
         map.getOverlays().clear();
         markerEventMap.clear();
+
+        drawCampusGeofenceBoundary();
+
         map.getOverlays().add(new CopyrightOverlay(requireContext()));
         if (locationOverlay != null) {
             map.getOverlays().add(locationOverlay);

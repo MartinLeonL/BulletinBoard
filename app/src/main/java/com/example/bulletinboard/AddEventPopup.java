@@ -355,6 +355,17 @@ public class AddEventPopup extends DialogFragment {
                                       String name, String locationLabel, String description,
                                       double latitude, double longitude) {
 
+        // UCF Main Campus Geofence Validation per PROJECT_SPEC.md
+        // Latitude: 28.5900 to 28.6130 N
+        // Longitude: -81.2130 to -81.1880 W
+        boolean isInsideUCFCampus = (latitude >= 28.5900 && latitude <= 28.6130)
+                && (longitude >= -81.2130 && longitude <= -81.1880);
+
+        if (!isInsideUCFCampus) {
+            Toast.makeText(getContext(), "You must be physically present on UCF Main Campus to post an event.", Toast.LENGTH_LONG).show();
+            return;
+        }
+
         Event newEvent = new Event(
                 null,
                 name,
