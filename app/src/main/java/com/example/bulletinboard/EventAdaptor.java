@@ -5,6 +5,7 @@ import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
@@ -12,6 +13,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.example.bulletinboard.models.Event;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class EventAdaptor extends RecyclerView.Adapter<EventAdaptor.CustomViewHolder> {
@@ -25,16 +27,19 @@ public class EventAdaptor extends RecyclerView.Adapter<EventAdaptor.CustomViewHo
         TextView nameView;
         TextView locationView;
         TextView typeView;
+        ImageView starView;
 
         public CustomViewHolder(@NonNull View itemView) {
             super(itemView);
             nameView = itemView.findViewById(R.id.tv_eventListTitle);
             locationView = itemView.findViewById(R.id.tv_eventListLocation);
             typeView = itemView.findViewById(R.id.tv_eventListType);
+            starView = itemView.findViewById(R.id.iv_followedStar);
         }
     }
 
     private List<Event> events;
+    private List<String> followedOrgUids = new ArrayList<>();
     private OnItemClickListener listener;
 
     public EventAdaptor(List<Event> events) {
@@ -47,6 +52,11 @@ public class EventAdaptor extends RecyclerView.Adapter<EventAdaptor.CustomViewHo
 
     public void setEvents(List<Event> events) {
         this.events = events;
+        notifyDataSetChanged();
+    }
+
+    public void setFollowedOrgUids(List<String> followedOrgUids) {
+        this.followedOrgUids = followedOrgUids != null ? followedOrgUids : new ArrayList<>();
         notifyDataSetChanged();
     }
 
@@ -77,6 +87,18 @@ public class EventAdaptor extends RecyclerView.Adapter<EventAdaptor.CustomViewHo
         badgeShape.setCornerRadius(20f);
         badgeShape.setColor(color);
         typeText.setBackground(badgeShape);
+
+        // Gold star indicator for events posted by followed organizations
+        if (holder.starView != null) {
+            boolean isFollowedOrg = currEvent.getPostedByUid() != null
+                    && followedOrgUids.contains(currEvent.getPostedByUid());
+
+            if (isFollowedOrg) {
+                holder.starView.setVisibility(View.VISIBLE);
+            } else {
+                holder.starView.setVisibility(View.GONE);
+            }
+        }
 
         holder.itemView.setOnClickListener(v -> {
             if (listener != null) {

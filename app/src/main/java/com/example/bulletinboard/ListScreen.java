@@ -179,6 +179,7 @@ public class ListScreen extends Fragment {
 
         visibleEvents = filtered;
         if (adaptor != null) {
+            adaptor.setFollowedOrgUids(followedOrgUids);
             adaptor.setEvents(visibleEvents);
         }
 
